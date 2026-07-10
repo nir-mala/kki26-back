@@ -4,11 +4,11 @@ const cors = require('cors');
 const app = express();
 
 // Middleware
-app.use(cors());
+app.use(cors({origin: "https://kki26.vercel.app"}));
 app.use(express.json());
 
 // 1. Koneksi Database
-mongoose.connect('mongodb+srv://user_test1:user_test1@cluster1.gqxc45i.mongodb.net/geotag_db')
+mongoose.connect(process.env.MONGODB_URI)
   .then(() => console.log('✅ Hore! Berhasil terhubung ke MongoDB Atlas!'))
   .catch((err) => console.error('❌ Waduh, koneksi gagal:', err.message));
 
@@ -22,6 +22,11 @@ const Log = mongoose.model('GeotagInfo', new mongoose.Schema({
 const rnd = (min, max) => (Math.random() * (max - min) + min);
 
 // 4. Proses Utama (Hanya berjalan saat dipanggil/di-fetch oleh frontend)
+app.get('/', (req, res) => {
+    res.send('Backend Express berjalan di Render');
+});
+
+// Endpoint API
 app.get('/api/data', async (req, res) => {
   try {
     const now = new Date();
@@ -48,4 +53,8 @@ app.get('/api/data', async (req, res) => {
 });
 
 // 5. Nyalakan Server
-app.listen(3000, () => console.log('Server siap! Buka http://localhost:3000/api/data'));
+const PORT = process.env.PORT || 3000;
+
+app.listen(PORT, () => {
+    console.log(`Server berjalan pada port ${PORT}`);
+});
